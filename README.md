@@ -1,0 +1,111 @@
+# Astral：OpenCode 的贴身秘书与电脑管家
+
+Astral 是一个 OpenCode V2 Agent 与配套插件，不是写代码工具，而是你的电脑管家与贴身秘书。它可以帮你管理整台电脑、处理日常事务、规划生活、总结信息，并把值得记录的东西本地化、结构化。
+
+## 功能概览
+
+- **电脑管理**：安装/卸载软件、生成电脑配置报告、管理文件与照片、系统维护。
+- **信息处理**：总结网页/文档、撰写报告、归纳整理日常生活数据。
+- **生活规划**：本月吃什么、钱怎么花、健康管理、日程与习惯。
+- **记忆与笔记**：本地 SQLite 记忆库 `Memory.db` 与临时备忘 `note.md`，重要信息不遗忘。
+- **联网优先**：遇到不知道或需要查证的内容，优先搜索网页而不只依赖自身经验，并给出来源。
+
+## 安装（无需 npm，不改全局配置）
+
+Astral 插件是 OpenCode 原生的本地插件，无需 `npm install`，也**不需要修改任何全局配置**。插件本身会自动注册 `astral` Agent 和四个工具。
+
+### 步骤
+
+1. 把 `plugins/Astral` 整个文件夹复制到 OpenCode 的插件目录：
+
+   **Windows：** `C:\Users\你的用户名\.opencode\plugins\astral\`  
+   **macOS/Linux：** `~/.opencode/plugins/Astral/`
+
+   只需复制以下文件（无需 `node_modules`）：
+   ```
+   plugins/Astral/
+   ├── package.json      # 纯 JSON 元数据，无需 npm
+   ├── index.ts
+   └── lib/
+       ├── agent-prompt.ts
+       ├── paths.ts
+       ├── sqlite.ts
+       ├── registry.ts
+       ├── schema.ts
+       ├── memory.ts
+       ├── notes.ts
+       └── databases.ts
+   ```
+
+2. 在 OpenCode 中执行：
+   ```
+   /reload
+   ```
+
+3. 切换到 Astral Agent（或在会话中直接提及）：
+   ```
+   /agent astral
+   ```
+
+   如需让新会话默认使用 Astral，可在项目或全局 `opencode.jsonc` 中加入 `"default_agent": "astral"`（可选，不影响其他项目）。
+
+首次加载时，Astral 会在你的**用户主目录**自动创建专用文件夹：
+
+```
+~/.Astral/
+├── Astral.md       # 数据库注册表（人类可读）
+├── databases.json     # 插件元数据（机器可读）
+├── Memory.db          # 默认长期记忆数据库
+├── note.md            # 临时备忘
+└── <name>.db          # 你通过 astral_database 创建的其他数据库
+```
+
+## 可用工具
+
+插件会向 Astral Agent 注册以下工具：
+
+| 工具 | 说明 |
+|------|------|
+| `astral_status` | 检查 `.Astral` 目录、Memory.db、note.md、Astral.md 和数据库列表。 |
+| `astral_memory` | 操作长期记忆 `Memory.db`：add/search/list/update/remove。 |
+| `astral_note` | 操作临时备忘 `note.md`：add/list/done/remove。 |
+| `astral_database` | 创建/登记/查看结构/只读查询/写入变更 `.Astral` 下的 SQLite 数据库。 |
+
+### Memory.db 用法示例
+
+- 记住偏好：`astral_memory` add，content="用户不吃香菜，早餐偏好燕麦片"，key="pref.diet"，category="饮食"，importance=5。
+- 稍后查找：`astral_memory` search，query="香菜"。
+- 更新或删除：使用 `id` 与 update/remove。
+
+### 创建新数据库示例
+
+```
+astral_database create
+  database: meals
+  purpose: 记录每日餐食与花费，用于本月饮食规划与预算分析
+  usage: 用 astral_database query/execute 操作；先确认表结构再写入；月末导出分析后可归档
+  schema: CREATE TABLE meals (id INTEGER PRIMARY KEY AUTOINCREMENT, date TEXT NOT NULL, name TEXT NOT NULL, cost INTEGER NOT NULL, category TEXT NOT NULL DEFAULT '其他');
+```
+
+创建后，插件会在 `.Astral/meals.db` 建表，并在 `Astral.md` 与 `databases.json` 中登记用途、表结构和使用方法。
+
+## 注意事项
+
+- 所有数据库必须位于 `~/.Astral`；不允许 `ATTACH`/`DETACH` 外部数据库。
+- `Memory.db` 只能通过 `astral_memory` 工具修改，不要直接用 `astral_database` execute 改写它。
+- 不要把密码、密钥、令牌原文写入任何数据库或笔记。
+- 删除/覆盖/卸载/修改系统设置等不可逆操作，Astral 会先说明影响并等待确认。
+- `ASTRAL_HOME` 环境变量可覆盖 `.Astral` 目录位置，主要用于测试；默认始终是用户主目录下的 `.Astral`。
+
+## 运行自测
+
+在本项目目录下执行 `npm test`（需要先 `npm install` 一次用于自测，与实际使用无关）：
+
+```
+Astral 插件自测全部通过
+```
+
+## 扩展与自定义
+
+- 修改 `plugins/Astral/lib/agent-prompt.ts` 可调整 Astral 的行为与语言风格。
+- 不要手工编辑 `Astral.md`；它由插件从 `databases.json` 生成。如需记录其他内容，使用 `note.md` 或专门数据库。
