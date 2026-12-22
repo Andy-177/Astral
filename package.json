@@ -1,0 +1,10 @@
+{
+  "name": "astral",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "description": "Astral: personal computer butler and astral agent plugin for OpenCode.",
+  "exports": {
+    ".": "./index.ts"
+  }
+}
