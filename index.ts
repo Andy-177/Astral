@@ -44,7 +44,7 @@ export default Plugin.define({
           properties: {},
           additionalProperties: false,
         },
-        description: "检查 Astral 的运行状态：.Astral 目录、Memory.db、note.md、AstralDB.md 和已登记数据库。",
+        description: "检查 Astral 的运行状态：.Astral 目录、Memory.db、note.md、Astral.md 和已登记数据库。",
         execute: async () => {
           const status = await astralStatus()
           return content({ ok: true, ...status })
@@ -167,7 +167,7 @@ export default Plugin.define({
           additionalProperties: false,
           required: ["action"],
         },
-        description: "创建/查看/查询/修改 .Astral 目录下的 SQLite 数据库，并更新 AstralDB.md 注册表。query 只读（SELECT/WITH/EXPLAIN）；execute 写入/DDL（一条语句，禁止 ATTACH/DETACH，Memory.db 禁止直接写入）。",
+        description: "创建/查看/查询/修改 .Astral 目录下的 SQLite 数据库，并更新 Astral.md 注册表。query 只读（SELECT/WITH/EXPLAIN）；execute 写入/DDL（一条语句，禁止 ATTACH/DETACH，Memory.db 禁止直接写入）。",
         execute: async (input) => {
           const databases = await import("./lib/databases.ts")
           const action = input.action

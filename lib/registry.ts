@@ -36,7 +36,7 @@ function registryPath(): string {
 }
 
 function astralMdPath(): string {
-  return join(astralRoot(), "AstralDB.md")
+  return join(astralRoot(), "Astral.md")
 }
 
 function emptyRegistry(): Registry {
@@ -114,7 +114,7 @@ export function writeAstralMd(): void {
     "",
     "## 快速使用",
     "",
-    "- `astral_status`：检查目录、Memory.db、note.md、AstralDB.md 和数据库列表。",
+    "- `astral_status`：检查目录、Memory.db、note.md、Astral.md 和数据库列表。",
     "- `astral_memory`：增删改查长期记忆（Memory.db）。",
     "- `astral_note`：追加、查看、完成或删除临时备忘（note.md）。",
     "- `astral_database`：创建/注册数据库、查看结构、只读查询、写入/变更。",
