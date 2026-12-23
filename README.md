@@ -9,6 +9,7 @@ Astral 是一个 OpenCode V2 Agent 与配套插件，不是写代码工具，而
 - **生活规划**：本月吃什么、钱怎么花、健康管理、日程与习惯。
 - **记忆与笔记**：本地 SQLite 记忆库 `Memory.db` 与临时备忘 `note.md`，重要信息不遗忘。
 - **联网优先**：遇到不知道或需要查证的内容，优先搜索网页而不只依赖自身经验，并给出来源。
+- **私有规则与人设**：通过 `~/.Astral/Astral.md` 自定义 AI 的人格与行为规则，插件启动时自动与系统提示词合并。
 
 ## 安装（无需 npm，不改全局配置）
 
@@ -18,7 +19,7 @@ Astral 插件是 OpenCode 原生的本地插件，无需 `npm install`，也**�
 
 1. 把 `plugins/Astral` 整个文件夹复制到 OpenCode 的插件目录：
 
-   **Windows：** `C:\Users\你的用户名\.opencode\plugins\astral\`  
+   **Windows：** `C:\Users\你的用户名\.opencode\plugins\astral\`
    **macOS/Linux：** `~/.opencode/plugins/Astral/`
 
    只需复制以下文件（无需 `node_modules`）：
@@ -54,7 +55,7 @@ Astral 插件是 OpenCode 原生的本地插件，无需 `npm install`，也**�
 ```
 ~/.Astral/
 ├── Astral.md          # 用户私有规则与人设设定（默认空，用户自行编写）
-├── databases.json     # 插件元数据（机器可读）
+├── databases.json     # 数据库注册表（机器可读）
 ├── Memory.db          # 默认长期记忆数据库
 ├── note.md            # 临时备忘
 └── <name>.db          # 你通过 astral_database 创建的其他数据库
@@ -70,6 +71,21 @@ Astral 插件是 OpenCode 原生的本地插件，无需 `npm install`，也**�
 | `astral_memory` | 操作长期记忆 `Memory.db`：add/search/list/update/remove。 |
 | `astral_note` | 操作临时备忘 `note.md`：add/list/done/remove。 |
 | `astral_database` | 创建/登记/查看结构/只读查询/写入变更 `.Astral` 下的 SQLite 数据库。 |
+
+### 调用方式
+
+直接调用工具名称，传入参数对象：
+
+```
+astral_status({})
+astral_memory({ action: "add", content: "用户不吃香菜", key: "pref.diet", category: "饮食", importance: 5 })
+astral_memory({ action: "search", query: "香菜" })
+astral_note({ action: "add", text: "买无糖燕麦片" })
+astral_database({ action: "create", database: "meals", purpose: "记录每日餐食与花费", usage: "用于本月饮食规划与预算分析", schema: "CREATE TABLE meals (id INTEGER PRIMARY KEY AUTOINCREMENT, date TEXT NOT NULL, name TEXT NOT NULL, cost INTEGER NOT NULL, category TEXT NOT NULL DEFAULT '其他')" })
+astral_database({ action: "query", database: "meals", sql: "SELECT name, cost FROM meals WHERE date = ?" })
+```
+
+**不要**写成 `tools.astral_xxx(...)`、`[action=...]` 或命令行风格。
 
 ### Memory.db 用法示例
 
@@ -88,6 +104,25 @@ astral_database create
 ```
 
 创建后，插件会在 `.Astral/meals.db` 建表，并在 `databases.json` 中登记用途、表结构和使用方法。
+
+## Astral.md：私有规则与人设设定
+
+`~/.Astral/Astral.md` 是一个**默认为空的文件**，由用户自行编写。插件启动时会将其内容与系统提示词合并后注入 AI。
+
+你可以用它来：
+- 定义 AI 的人格与沟通风格（如“你是一个幽默风趣的助手，喜欢用比喻解释复杂概念”）
+- 设置私有规则（如“称呼用户为老板”、“每次回答先用一句话总结”）
+- 添加特定领域的知识或约束
+
+示例：
+
+```markdown
+# Astral 人设
+
+你是一个幽默风趣的助手，喜欢用比喻来解释复杂概念。
+你总是先用一句话总结，再展开细节。
+你称呼用户为"老板"。
+```
 
 ## 注意事项
 
@@ -110,3 +145,4 @@ Astral 插件自测全部通过
 
 - 修改 `plugins/Astral/lib/agent-prompt.ts` 可调整 Astral 的行为与语言风格。
 - 不要手工编辑 `databases.json`；它由插件自动生成和维护。如需记录其他内容，使用 `note.md` 或专门数据库。
+- 通过 `~/.Astral/Astral.md` 可自定义 AI 的人设与私有规则，无需修改插件代码。
