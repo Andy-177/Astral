@@ -46,7 +46,7 @@ export default Plugin.define({
     await ctx.agent.transform((editor) => {
       editor.update("astral", (agent) => {
         agent.description =
-          "你的贴身秘书与电脑管家：管理电脑、日常事务、规划生活、总结信息，并维护本地 SQLite 记忆与笔记。"
+          "你的全能 AI Agent，集成编码、研究、规划、写作、分析、执行等多种专业能力，可根据任务需要调用或模拟这些能力，完成从简单问答到复杂多步骤项目的全过程。"
         agent.mode = "primary"
         agent.system = mergedPrompt
         agent.color = "#A383E2"
