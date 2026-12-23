@@ -1,4 +1,7 @@
 import { Plugin } from "@opencode/plugin"
+import { existsSync, readFileSync, writeFileSync } from "node:fs"
+import { join, resolve } from "node:path"
+import { homedir } from "node:os"
 import { ensureMemoryDatabase } from "./lib/memory.ts"
 import { ensureNotes } from "./lib/notes.ts"
 import { ensureRegistry } from "./lib/registry.ts"
@@ -25,12 +28,27 @@ export default Plugin.define({
       console.error("[astral] 初始化 .Astral 目录失败：", error)
     }
 
+    // 读取用户自定义的 Astral.md 人设/私有规则文件（默认空文件，用户自行编写）
+    const astralRootDir = resolve(homedir(), ".Astral")
+    const astralMdPath = join(astralRootDir, "Astral.md")
+    if (!existsSync(astralMdPath)) {
+      writeFileSync(astralMdPath, "", "utf8")
+    }
+    let personalPrompt = ""
+    try {
+      personalPrompt = readFileSync(astralMdPath, "utf8").trim()
+    } catch {}
+
+    const mergedPrompt = personalPrompt
+      ? `${ASTRAL_AGENT_SYSTEM_PROMPT}\n\n## 用户私有规则与人设设定（Astral.md）\n\n${personalPrompt}`
+      : ASTRAL_AGENT_SYSTEM_PROMPT
+
     await ctx.agent.transform((editor) => {
       editor.update("astral", (agent) => {
         agent.description =
           "你的贴身秘书与电脑管家：管理电脑、日常事务、规划生活、总结信息，并维护本地 SQLite 记忆与笔记。"
         agent.mode = "primary"
-        agent.system = ASTRAL_AGENT_SYSTEM_PROMPT
+        agent.system = mergedPrompt
         agent.color = "#A383E2"
       })
     })

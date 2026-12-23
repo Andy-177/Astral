@@ -53,6 +53,7 @@ Astral 插件是 OpenCode 原生的本地插件，无需 `npm install`，也**�
 
 ```
 ~/.Astral/
+├── Astral.md          # 用户私有规则与人设设定（默认空，用户自行编写）
 ├── databases.json     # 插件元数据（机器可读）
 ├── Memory.db          # 默认长期记忆数据库
 ├── note.md            # 临时备忘
@@ -93,6 +94,7 @@ astral_database create
 - 所有数据库必须位于 `~/.Astral`；不允许 `ATTACH`/`DETACH` 外部数据库。
 - `Memory.db` 只能通过 `astral_memory` 工具修改，不要直接用 `astral_database` execute 改写它。
 - 不要把密码、密钥、令牌原文写入任何数据库或笔记。
+- `Astral.md` 是用户私有规则与人设设定文件（默认空），用户自行编写；插件启动时会将其内容与系统提示词合并后注入 AI。如需让 AI 具备特定人格或遵守私有规则，可在此文件中编写。
 - 删除/覆盖/卸载/修改系统设置等不可逆操作，Astral 会先说明影响并等待确认。
 - `ASTRAL_HOME` 环境变量可覆盖 `.Astral` 目录位置，主要用于测试；默认始终是用户主目录下的 `.Astral`。
 
