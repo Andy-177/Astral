@@ -53,7 +53,6 @@ Astral 插件是 OpenCode 原生的本地插件，无需 `npm install`，也**�
 
 ```
 ~/.Astral/
-├── Astral.md       # 数据库注册表（人类可读）
 ├── databases.json     # 插件元数据（机器可读）
 ├── Memory.db          # 默认长期记忆数据库
 ├── note.md            # 临时备忘
@@ -66,7 +65,7 @@ Astral 插件是 OpenCode 原生的本地插件，无需 `npm install`，也**�
 
 | 工具 | 说明 |
 |------|------|
-| `astral_status` | 检查 `.Astral` 目录、Memory.db、note.md、Astral.md 和数据库列表。 |
+| `astral_status` | 检查 `.Astral` 目录、Memory.db、note.md、databases.json 和数据库列表。 |
 | `astral_memory` | 操作长期记忆 `Memory.db`：add/search/list/update/remove。 |
 | `astral_note` | 操作临时备忘 `note.md`：add/list/done/remove。 |
 | `astral_database` | 创建/登记/查看结构/只读查询/写入变更 `.Astral` 下的 SQLite 数据库。 |
@@ -87,7 +86,7 @@ astral_database create
   schema: CREATE TABLE meals (id INTEGER PRIMARY KEY AUTOINCREMENT, date TEXT NOT NULL, name TEXT NOT NULL, cost INTEGER NOT NULL, category TEXT NOT NULL DEFAULT '其他');
 ```
 
-创建后，插件会在 `.Astral/meals.db` 建表，并在 `Astral.md` 与 `databases.json` 中登记用途、表结构和使用方法。
+创建后，插件会在 `.Astral/meals.db` 建表，并在 `databases.json` 中登记用途、表结构和使用方法。
 
 ## 注意事项
 
@@ -108,4 +107,4 @@ Astral 插件自测全部通过
 ## 扩展与自定义
 
 - 修改 `plugins/Astral/lib/agent-prompt.ts` 可调整 Astral 的行为与语言风格。
-- 不要手工编辑 `Astral.md`；它由插件从 `databases.json` 生成。如需记录其他内容，使用 `note.md` 或专门数据库。
+- 不要手工编辑 `databases.json`；它由插件自动生成和维护。如需记录其他内容，使用 `note.md` 或专门数据库。

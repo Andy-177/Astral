@@ -1,7 +1,7 @@
 import { Plugin } from "@opencode/plugin"
 import { ensureMemoryDatabase } from "./lib/memory.ts"
 import { ensureNotes } from "./lib/notes.ts"
-import { ensureRegistry, writeAstralMd } from "./lib/registry.ts"
+import { ensureRegistry } from "./lib/registry.ts"
 import { astralStatus } from "./lib/databases.ts"
 import { ASTRAL_AGENT_SYSTEM_PROMPT } from "./lib/agent-prompt.ts"
 
@@ -21,7 +21,6 @@ export default Plugin.define({
       await ensureMemoryDatabase()
       ensureNotes()
       ensureRegistry()
-      writeAstralMd()
     } catch (error) {
       console.error("[astral] 初始化 .Astral 目录失败：", error)
     }
@@ -44,7 +43,7 @@ export default Plugin.define({
           properties: {},
           additionalProperties: false,
         },
-        description: "检查 Astral 的运行状态：.Astral 目录、Memory.db、note.md、Astral.md 和已登记数据库。",
+        description: "检查 Astral 的运行状态：.Astral 目录、Memory.db、note.md、databases.json 和已登记数据库。",
         execute: async () => {
           const status = await astralStatus()
           return content({ ok: true, ...status })
@@ -167,7 +166,7 @@ export default Plugin.define({
           additionalProperties: false,
           required: ["action"],
         },
-        description: "创建/查看/查询/修改 .Astral 目录下的 SQLite 数据库，并更新 Astral.md 注册表。query 只读（SELECT/WITH/EXPLAIN）；execute 写入/DDL（一条语句，禁止 ATTACH/DETACH，Memory.db 禁止直接写入）。",
+        description: "创建/查看/查询/修改 .Astral 目录下的 SQLite 数据库，并更新 databases.json 注册表。query 只读（SELECT/WITH/EXPLAIN）；execute 写入/DDL（一条语句，禁止 ATTACH/DETACH，Memory.db 禁止直接写入）。",
         execute: async (input) => {
           const databases = await import("./lib/databases.ts")
           const action = input.action

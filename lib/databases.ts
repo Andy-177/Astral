@@ -8,7 +8,7 @@ import {
   resolveDatabasePath,
   isMemoryDatabase,
 } from "./paths.ts"
-import { ensureRegistry, getDatabaseRecord, upsertDatabase, writeAstralMd, allDatabaseRecords, type DatabaseRecord } from "./registry.ts"
+import { ensureRegistry, getDatabaseRecord, upsertDatabase, allDatabaseRecords, type DatabaseRecord } from "./registry.ts"
 import { readTables } from "./schema.ts"
 
 export async function ensureAstral(): Promise<void> {
@@ -114,7 +114,6 @@ export async function createDatabase(input: CreateDatabaseInput): Promise<{ ok: 
     createdAt: existedBefore ? (getDatabaseRecord(name)?.createdAt ?? nowString) : nowString,
     updatedAt: nowString,
   })
-  writeAstralMd()
 
   return { ok: true, action: createdNew ? "created" : "overwritten", path, tables, record: getDatabaseRecord(name) as DatabaseRecord }
 }
@@ -151,7 +150,6 @@ export async function adoptDatabase(input: AdoptDatabaseInput): Promise<{ ok: tr
     createdAt: nowString,
     updatedAt: nowString,
   })
-  writeAstralMd()
 
   return { ok: true, path, tables, record: getDatabaseRecord(name) as DatabaseRecord }
 }
@@ -243,7 +241,6 @@ export async function executeDatabase(input: ExecuteDatabaseInput): Promise<{ ok
         tables,
         updatedAt: new Date().toISOString(),
       })
-      writeAstralMd()
       refreshed = true
     }
 

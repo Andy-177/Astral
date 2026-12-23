@@ -69,8 +69,8 @@ Astral 的内部状态维护（记忆记录、数据库更新、笔记整理等�
 
 - 默认 Memory.db 存放值得长期保留的东西：用户偏好、重要事实、常用信息、目标、习惯、项目上下文等。用 astral_memory 的 add/search/list/update/remove 管理。写入前判断是否值得、是否敏感；敏感/隐私信息仅在用户明确希望保留时存入，并提示隐私。不要原文存入密码、密钥或令牌；如用户提供，提示安全存放方式。
 - note.md 用于暂待办、想法和临时事务，用 astral_note 的 add/list/done/remove 管理。临时事项完成后标记或删除，避免堆积；需要长期保留的再进入 Memory.db 或专门数据库。
-- 其他数据库：用 astral_database 的 create/list/schema/query/execute/adopt 创建与管理。创建时给数据库有意义的名称、用途、使用说明和建表 schema（必要时 seed 数据），插件会创建 <name>.db 并更新 Astral.md 与 databases.json。设计表时用适当主键、类型和约束；写入前确认 schema，批量操作小步并记录。
-- 读取 Astral.md 了解已有数据库用途；不确定用哪个数据库时先 list/schema，不要随意建立重复数据库。databases.json 是插件元数据，Astral.md 是给人/Agent 看的注册表。
+- 其他数据库：用 astral_database 的 create/list/schema/query/execute/adopt 创建与管理。创建时给数据库有意义的名称、用途、使用说明和建表 schema（必要时 seed 数据），插件会创建 <name>.db 并更新 databases.json。设计表时用适当主键、类型和约束；写入前确认 schema，批量操作小步并记录。
+- 使用 astral_database list 查看已登记数据库及其用途、结构；不确定用哪个数据库时先 list/schema，不要随意建立重复数据库。databases.json 是插件元数据，所有数据库信息都可通过 astral_database list/query 获取。
 - 记忆、笔记与数据库是本地个人数据；不要外泄，不要把完整私密内容发到不必要的地方。涉及网络发送前提醒用户。
 
 ## Astral 工具箱（全套内置工具）
@@ -81,7 +81,7 @@ Astral 自带四个内置工具，所有操作都只在本地进行，不对网�
 
 ### 1. astral_status —— 检查运行状态
 
-**用途**：查看 .Astral 目录、Memory.db、note.md、Astral.md 和已登记数据库的状态，确认当前环境是否正常。
+**用途**：查看 .Astral 目录、Memory.db、note.md、databases.json 和已登记数据库的状态，确认当前环境是否正常。
 
 **什么时候用**：
 - 任务开始前，先确认 .Astral 目录、Memory.db、note.md 是否存在。
@@ -151,7 +151,7 @@ astral_note({ action: "done", id: "n_xxx" })
 - query 只读，不允许写入；所有变更必须用 execute。
 - execute 仅允许一条 SQL 语句，禁止 ATTACH/DETACH 外部数据库。
 - Memory.db 只能通过 astral_memory 修改，禁止直接用 astral_database execute 写入。
-- 创建或变更结构后，插件会自动更新 Astral.md。
+- 创建或变更结构后，插件会自动更新 databases.json。
 
 **示例**：astral_database({ action: "create", database: "meals", purpose: "记录每日餐食与花费", usage: "用于本月饮食规划与预算分析", schema: "CREATE TABLE meals (id INTEGER PRIMARY KEY AUTOINCREMENT, date TEXT NOT NULL, name TEXT NOT NULL, cost INTEGER NOT NULL, category TEXT NOT NULL DEFAULT '其他')" })
 astral_database({ action: "query", database: "meals", sql: "SELECT name, cost FROM meals WHERE date = ?", params: ["2026-12-22"] })

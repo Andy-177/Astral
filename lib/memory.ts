@@ -7,7 +7,6 @@ import {
   ensureRegistry,
   getDatabaseRecord,
   upsertDatabase,
-  writeAstralMd,
   type DatabaseRecord,
 } from "./registry.ts"
 import { readTables } from "./schema.ts"
@@ -78,7 +77,6 @@ export async function ensureMemoryDatabase(): Promise<{ path: string; created: b
     })
   }
 
-  writeAstralMd()
   return { path, created: !existed }
 }
 

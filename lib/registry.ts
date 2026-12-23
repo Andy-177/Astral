@@ -35,10 +35,6 @@ function registryPath(): string {
   return join(astralRoot(), "databases.json")
 }
 
-function astralMdPath(): string {
-  return join(astralRoot(), "Astral.md")
-}
-
 function emptyRegistry(): Registry {
   return { version: 1, databases: [] }
 }
@@ -101,61 +97,6 @@ export function allDatabaseRecords(): DatabaseRecord[] {
   return ensureRegistry().databases
 }
 
-export function writeAstralMd(): void {
-  const registry = ensureRegistry()
-  const root = astralRoot()
-  const lines: string[] = [
-    "# Astral 数据库",
-    "",
-    `Astral 的专用数据目录：\`${root}\``,
-    "",
-    "此文件由 Astral 插件自动生成并维护，记录每个 SQLite 数据库的用途、表结构和使用方法。机器可读元数据保存在 `databases.json`。",
-    "新增、更新或删除数据库时，请使用 `astral_database` 工具，让插件同步更新本文件；不要只手工修改本文件。",
-    "",
-    "## 快速使用",
-    "",
-    "- `astral_status`：检查目录、Memory.db、note.md、Astral.md 和数据库列表。",
-    "- `astral_memory`：增删改查长期记忆（Memory.db）。",
-    "- `astral_note`：追加、查看、完成或删除临时备忘（note.md）。",
-    "- `astral_database`：创建/注册数据库、查看结构、只读查询、写入/变更。",
-    "",
-    "---",
-    "",
-  ]
-
-  if (registry.databases.length === 0) {
-    lines.push("暂无已登记的数据库。", "")
-  }
-
-  for (const db of registry.databases) {
-    lines.push(
-      `## ${db.name}`,
-      "",
-      `- 文件：\`${db.file}\``,
-      `- 用途：${db.purpose}`,
-      `- 使用方法：${db.usage}`,
-      `- 结构：${describeTables(db.tables)}`,
-      `- 创建时间：${db.createdAt}`,
-      `- 更新时间：${db.updatedAt}`,
-    )
-
-    if (db.schema) {
-      lines.push("- 建表/变更语句：", "", "```sql", db.schema.trim(), "```", "")
-    } else {
-      lines.push("- 建表/变更语句：未记录（可能由其他工具创建，结构以数据库实际内容为准）。", "")
-    }
-
-    lines.push("---", "")
-  }
-
-  lines.push(
-    "> 提示：Memory.db 是默认的长期记忆库；note.md 是临时备忘，不是 SQLite 数据库。",
-    "> 敏感信息（密码、密钥、令牌）不要原文存入这些数据库。",
-    "",
-  )
-
-  writeAtomically(astralMdPath(), lines.join("\n"))
-}
 
 function describeTables(tables: TableInfo[]): string {
   if (tables.length === 0) return "暂无表或视图"
