@@ -3,14 +3,9 @@ import { join, resolve } from "node:path"
 import { randomBytes } from "node:crypto"
 import { homedir } from "node:os"
 
-export const NOTE_FILE = "note.md"
+export const NOTE_FILE = "note.json"
 
-export const DEFAULT_NOTE_CONTENT = `# Astral 临时备忘
-
-这里记录暂待办、想法和事务。完成后请用 astral_note 的 done 标记，或用 remove 删除；需要长期保留的内容请写入 Memory.db 或专门数据库。
-
-> 建议使用 astral_note 工具追加、完成或删除备忘；保留此标题，方便插件识别。
-`
+export const DEFAULT_NOTE_CONTENT: NoteItem[] = []
 
 function astralRoot(): string {
   const override = process.env.ASTRAL_HOME?.trim()
@@ -25,7 +20,7 @@ export function ensureNotes(): void {
   mkdirSync(astralRoot(), { recursive: true })
   const path = notePath()
   if (!existsSync(path)) {
-    writeFileSync(path, DEFAULT_NOTE_CONTENT, "utf8")
+    writeFileSync(path, JSON.stringify(DEFAULT_NOTE_CONTENT, null, 2) + "\n", "utf8")
   }
 }
 
@@ -36,12 +31,6 @@ export interface NoteItem {
   createdAt: string
 }
 
-interface ParsedNote {
-  note: NoteItem
-  lineIndex: number
-  indent: string
-}
-
 function newNoteId(): string {
   return `n_${Date.now().toString(36)}_${randomBytes(3).toString("hex")}`
 }
@@ -50,29 +39,21 @@ function localTimestamp(): string {
   return new Date().toLocaleString("sv-SE")
 }
 
-function parseNotes(content: string): { notes: NoteItem[]; parsed: ParsedNote[]; lines: string[] } {
-  const notes: NoteItem[] = []
-  const parsed: ParsedNote[] = []
-  const lines = content.split(/\r?\n/)
+function readNotes(): NoteItem[] {
+  const path = notePath()
+  if (!existsSync(path)) return []
+  try {
+    const content = readFileSync(path, "utf8").trim()
+    if (!content) return []
+    const parsed = JSON.parse(content) as NoteItem[]
+    return Array.isArray(parsed) ? parsed : []
+  } catch {
+    return []
+  }
+}
 
-  lines.forEach((line, index) => {
-    const match = line.match(/^(\s*)- \[([ xX])\]\s+(.*)$/)
-    if (!match) return
-
-    const body = match[3].trim()
-    const parts = body.split(" | ")
-    if (parts.length < 3) return
-
-    const id = parts[0].trim()
-    const createdAt = parts[1].trim()
-    const text = parts.slice(2).join(" | ").trim()
-    if (!id || !createdAt || !text) return
-
-    notes.push({ id, done: match[2].toLowerCase() === "x", text, createdAt })
-    parsed.push({ note: notes[notes.length - 1], lineIndex: index, indent: match[1] })
-  })
-
-  return { notes, parsed, lines }
+function writeNotes(notes: NoteItem[]): void {
+  writeFileSync(notePath(), JSON.stringify(notes, null, 2) + "\n", "utf8")
 }
 
 export async function addNote(text: string): Promise<{ ok: true; note: NoteItem }> {
@@ -82,63 +63,52 @@ export async function addNote(text: string): Promise<{ ok: true; note: NoteItem 
     throw new Error("备忘内容不能为空")
   }
 
-  const path = notePath()
-  const previous = existsSync(path) ? readFileSync(path, "utf8") : ""
-  const prefix = previous.length > 0 && !previous.endsWith("\n") ? "\n" : ""
-
   const id = newNoteId()
   const createdAt = localTimestamp()
-  const line = `- [ ] ${id} | ${createdAt} | ${trimmed}\n`
+  const note: NoteItem = { id, done: false, text: trimmed, createdAt }
 
-  writeFileSync(path, previous + prefix + line, "utf8")
-  return { ok: true, note: { id, done: false, text: trimmed, createdAt } }
+  const notes = readNotes()
+  notes.push(note)
+  writeNotes(notes)
+
+  return { ok: true, note }
 }
 
 export async function listNotes(): Promise<{ ok: true; count: number; notes: NoteItem[] }> {
   ensureNotes()
-  const path = notePath()
-  const content = existsSync(path) ? readFileSync(path, "utf8") : ""
-  const { notes } = parseNotes(content)
+  const notes = readNotes()
   return { ok: true, count: notes.length, notes }
 }
 
 export async function doneNote(id: string): Promise<{ ok: true; note: NoteItem }> {
   ensureNotes()
-  const path = notePath()
-  const content = existsSync(path) ? readFileSync(path, "utf8") : ""
-  const { parsed, lines } = parseNotes(content)
+  const notes = readNotes()
 
-  const entry = parsed.find((item) => item.note.id === id)
+  const entry = notes.find((item) => item.id === id)
   if (!entry) {
     throw new Error(`找不到 ID 为 ${id} 的备忘`)
   }
-  if (entry.note.done) {
-    return { ok: true, note: entry.note }
+  if (entry.done) {
+    return { ok: true, note: entry }
   }
 
-  lines[entry.lineIndex] = `${entry.indent}- [x] ${id} | ${entry.note.createdAt} | ${entry.note.text}`
-  writeFileSync(path, lines.join("\n"), "utf8")
+  entry.done = true
+  writeNotes(notes)
 
-  return { ok: true, note: { ...entry.note, done: true } }
+  return { ok: true, note: { ...entry, done: true } }
 }
 
 export async function removeNote(id: string): Promise<{ ok: true; removedId: string }> {
   ensureNotes()
-  const path = notePath()
-  const content = existsSync(path) ? readFileSync(path, "utf8") : ""
-  const { notes, parsed, lines } = parseNotes(content)
+  const notes = readNotes()
 
-  const entry = parsed.find((item) => item.note.id === id)
+  const entry = notes.find((item) => item.id === id)
   if (!entry) {
     throw new Error(`找不到 ID 为 ${id} 的备忘`)
   }
 
-  const remaining = linesWithoutId(lines, parsed.map((item) => item.lineIndex), id)
-  writeFileSync(path, remaining.join("\n"), "utf8")
-  return { ok: true, removedId: id }
-}
+  const remaining = notes.filter((item) => item.id !== id)
+  writeNotes(remaining)
 
-function linesWithoutId(allLines: string[], matchedLineIndexes: number[], removedId: string): string[] {
-  const matchedSet = new Set(matchedLineIndexes)
-  return allLines.filter((_line, index) => !matchedSet.has(index))
+  return { ok: true, removedId: id }
 }

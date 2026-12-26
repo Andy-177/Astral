@@ -9,7 +9,7 @@ Astral 不只是对话伙伴，更是能独立行动、交付可验证结果的�
 - **全能任务执行**：编程、重构、调试、生成测试、修复兼容性问题；联网检索、总结文档、对比方案；把模糊需求拆解为可执行步骤；读写文件、管理项目结构、运行命令、生成报告；结构化信息提取、表格处理、本地数据库操作。
 - **能力集成（多 Agent 融合）**：面对跨领域任务，先识别需要哪些专业能力，再按需调用对应工具或以该能力角色思考，不局限于单一思维模式。
 - **自我扩展**：可在项目内创建 SubAgent、AGENTS.md 和 note.md，把新能力内化为自己的扩展。
-- **记忆与笔记**：本地 SQLite 记忆库 `Memory.db` 与临时备忘 `note.md`，主动记录偏好、决定、项目上下文等值得长期保留的信息。
+- **记忆与笔记**：本地 SQLite 记忆库 `Memory.db` 与临时备忘 `note.json`，主动记录偏好、决定、项目上下文等值得长期保留的信息。
 - **专用数据库**：通过 `astral_database` 创建、查询、管理专用 SQLite 数据库，适合结构化业务数据。
 - **联网优先**：遇到不知道或需要查证的内容，优先搜索网页而不只依赖自身经验，并给出来源。
 - **私有规则与人设**：通过 `~/.Astral/Astral.md` 自定义 AI 的人格与行为规则，插件启动时自动与系统提示词合并。
@@ -60,7 +60,7 @@ Astral 插件是 OpenCode 原生的本地插件，无需 `npm install`，也**�
 ├── Astral.md          # 用户私有规则与人设设定（默认空，用户自行编写）
 ├── databases.json     # 数据库注册表（机器可读）
 ├── Memory.db          # 默认长期记忆数据库
-├── note.md            # 临时备忘
+├── note.json          # 临时备忘
 └── <name>.db          # 你通过 astral_database 创建的其他数据库
 ```
 
@@ -70,9 +70,9 @@ Astral 插件是 OpenCode 原生的本地插件，无需 `npm install`，也**�
 
 | 工具 | 说明 |
 |------|------|
-| `astral_status` | 检查 `.Astral` 目录、Memory.db、note.md、databases.json 和数据库列表。 |
+| `astral_status` | 检查 `.Astral` 目录、Memory.db、note.json、databases.json 和数据库列表。 |
 | `astral_memory` | 操作长期记忆 `Memory.db`：add/search/list/update/remove。 |
-| `astral_note` | 操作临时备忘 `note.md`：add/list/done/remove。 |
+| `astral_note` | 操作临时备忘 `note.json`：add/list/done/remove。 |
 | `astral_database` | 创建/登记/查看结构/只读查询/写入变更 `.Astral` 下的 SQLite 数据库。 |
 
 ### 调用方式
@@ -147,5 +147,5 @@ Astral 插件自测全部通过
 ## 扩展与自定义
 
 - 修改 `plugins/Astral/lib/agent-prompt.ts` 可调整 Astral 的行为与语言风格。
-- 不要手工编辑 `databases.json`；它由插件自动生成和维护。如需记录其他内容，使用 `note.md` 或专门数据库。
+- 不要手工编辑 `databases.json`；它由插件自动生成和维护。如需记录其他内容，使用 `note.json` 或专门数据库。
 - 通过 `~/.Astral/Astral.md` 可自定义 AI 的人设与私有规则，无需修改插件代码。

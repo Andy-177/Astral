@@ -10,6 +10,7 @@ import {
 } from "./paths.ts"
 import { ensureRegistry, getDatabaseRecord, upsertDatabase, allDatabaseRecords, type DatabaseRecord } from "./registry.ts"
 import { readTables } from "./schema.ts"
+import { type NoteItem } from "./notes.ts"
 
 export async function ensureAstral(): Promise<void> {
   mkdirSync(astralRoot(), { recursive: true })
@@ -273,7 +274,7 @@ export async function astralStatus(): Promise<{ ok: true; root: string; initiali
     }
   }
 
-  const notes = parseNoteCount(resolve(root, "note.md"))
+  const notes = parseNoteCount(resolve(root, "note.json"))
 
   return { ok: true, root, initialized: true, databases, memoryCount, noteCount: notes }
 }
@@ -311,12 +312,10 @@ function normalizeLimit(value: unknown, defaultValue: number, maxValue: number):
 
 function parseNoteCount(path: string): number {
   try {
-    const content = readFileSync(path, "utf8")
-    let count = 0
-    for (const line of content.split(/\r?\n/)) {
-      if (/^\s*- \[[ xX]\]\s+/.test(line)) count++
-    }
-    return count
+    const content = readFileSync(path, "utf8").trim()
+    if (!content) return 0
+    const parsed = JSON.parse(content) as NoteItem[]
+    return Array.isArray(parsed) ? parsed.length : 0
   } catch {
     return 0
   }

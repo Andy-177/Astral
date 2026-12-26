@@ -61,7 +61,7 @@ export default Plugin.define({
           properties: {},
           additionalProperties: false,
         },
-        description: "检查 Astral 的运行状态：.Astral 目录、Memory.db、note.md、databases.json 和已登记数据库。",
+        description: "检查 Astral 的运行状态：.Astral 目录、Memory.db、note.json、databases.json 和已登记数据库。",
         execute: async () => {
           const status = await astralStatus()
           return content({ ok: true, ...status })
@@ -133,7 +133,7 @@ export default Plugin.define({
           additionalProperties: false,
           required: ["action"],
         },
-        description: "读写 Astral 的临时备忘 note.md，用于暂待办、想法和事务；完成后标记或删除，长期内容再写入 Memory.db 或专门数据库。",
+        description: "读写 Astral 的临时备忘 note.json，用于暂待办、想法和事务；完成后标记或删除，长期内容再写入 Memory.db 或专门数据库。",
         execute: async (input) => {
           const notes = await import("./lib/notes.ts")
           const action = input.action
